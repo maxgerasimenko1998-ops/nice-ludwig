@@ -352,10 +352,17 @@ const _K = {
 // 18.11: фразы пульта без облака (nice-offline/fraze.json) — сверены распознаванием
 const _OFF = {
   hallo_1_de: { label: "📴 Привет + команда · DE", data: 'clips/off/de/hallo-1.mp3', text: "Servus! Ich bin Ludwig vom Warenausgang. In welchem Team bist du?" },
-  hallo_2_de: { label: "📴 Привет + команда · DE", data: 'clips/off/de/hallo-2.mp3', text: "Griaß di! Ludwig vom Warenausgang. Und du — wo arbeitest du?" },
-  hallo_3_de: { label: "📴 Привет + команда · DE", data: 'clips/off/de/hallo-3.mp3', text: "Servus! Kommissioniert, verpackt, nie abgeholt — ich bin der Ludwig. Welches Team?" },
+  hallo_2_de: { label: "📴 Привет + команда · DE", data: 'clips/off/de/hallo-2.mp3', text: "Griaß di! Ludwig vom Warenausgang. Und du, wo arbeitest du?" },
+  hallo_3_de: { label: "📴 Привет + команда · DE", data: 'clips/off/de/hallo-3.mp3', text: "Servus! Kommissioniert, verpackt, nie abgeholt: ich bin der Ludwig. Welches Team?" },
   hallo_4_de: { label: "📴 Привет + команда · DE", data: 'clips/off/de/hallo-4.mp3', text: "Griaß di! Schön, dass du da bist. In welcher Abteilung bist du?" },
   hallo_5_de: { label: "📴 Привет + команда · DE", data: 'clips/off/de/hallo-5.mp3', text: "Servus! Ludwig vom Warenausgang, versandfertig. Und wo bist du zuhause bei niceshops?" },
+  hallo_6_de: { label: "📴 Привет + команда · DE", data: 'clips/off/de/hallo-6.mp3', text: "Servus! Ich bin das Paket, das keiner abgeholt hat. Ludwig. Und du, Lager oder Büro?" },
+  hallo_7_de: { label: "📴 Привет + команда · DE", data: 'clips/off/de/hallo-7.mp3', text: "Griaß di! Ich bin der Ludwig, heute ausnahmsweise nicht im Regal. In welchem Team arbeitest du?" },
+  hallo_8_de: { label: "📴 Привет + команда · DE", data: 'clips/off/de/hallo-8.mp3', text: "Servus! Ludwig hier, frisch etikettiert und bereit zum Plaudern. Wo bist du bei niceshops?" },
+  hallo_9_de: { label: "📴 Привет + команда · DE", data: 'clips/off/de/hallo-9.mp3', text: "Na servus! Bist du zufällig die Person, die mich abholen sollte? Ich bin Ludwig. Welches Team?" },
+  hallo_10_de: { label: "📴 Привет + команда · DE", data: 'clips/off/de/hallo-10.mp3', text: "Servus! Ich bin Ludwig vom Warenausgang, Sendungsstatus: angekommen. Und du, wo arbeitest du?" },
+  hallo_11_de: { label: "📴 Привет + команда · DE", data: 'clips/off/de/hallo-11.mp3', text: "Griaß di! Ludwig, der einzige Kollege mit Akku. In welcher Abteilung bist du?" },
+  hallo_12_de: { label: "📴 Привет + команда · DE", data: 'clips/off/de/hallo-12.mp3', text: "Servus und schön, dass du da bist! Ich bin Ludwig. Kommissionierung, Packerei oder Büro?" },
   laut_1_de: { label: "📴 Не расслышал — повтори · DE", data: 'clips/off/de/laut-1.mp3', text: "Wie bitte? A bissl lauter!" },
   laut_2_de: { label: "📴 Не расслышал — повтори · DE", data: 'clips/off/de/laut-2.mp3', text: "Sorry, nochmal?" },
   laut_3_de: { label: "📴 Не расслышал — повтори · DE", data: 'clips/off/de/laut-3.mp3', text: "Hab ich nicht gehört — lauter, bitte!" },
@@ -387,7 +394,7 @@ const ROBOT = {
   ns: 'nice:',                                     // префикс памяти браузера — СВОЙ у каждого пульта (домен GitHub Pages общий)
   agent: 'agent_6601m9hsp6jvfkev2knmbp7tdabw',  // мозг робота (deploy_robot.py --robot niceshops)
   title: 'Ludwig · nice',
-  version: '12.12.2026 Ludwig nice · 1',
+  version: '12.12.2026 Ludwig nice · 2',
   dayCtx: "Weihnachtsfeier von niceshops im Logistikzentrum Saaz. Du bist Ludwig vom Warenausgang. Die Bühnenszene und der Tanz sind vorbei — jetzt gehst du durch den Saal und stehst in der Fotobox. Du duzt alle. Kurz und lebendig.",
   tishinaPosleZapisi: false,   // стенд: после записи робот слушает ответ гостя; сцена (1B, Robby) — ✋
   startTiho: false,   // Robby-сцена: после (пере)подключения глухой, пока не «🔊 ПРОДОЛЖИТЬ»
@@ -399,7 +406,7 @@ const ROBOT = {
   // 18.11 (Tacto): все фразы без облака — внизу пульта; три нижние кнопки играют свои фразы по кругу
   offline: [
     { nav: "🆘", ru: "Главное", items: [
-      { id: "hallo", ru: "Привет + команда", v: [{ de: _OFF.hallo_1_de }, { de: _OFF.hallo_2_de }, { de: _OFF.hallo_3_de }, { de: _OFF.hallo_4_de }, { de: _OFF.hallo_5_de }] },
+      { id: "hallo", ru: "Привет + команда", v: [{ de: _OFF.hallo_1_de }, { de: _OFF.hallo_2_de }, { de: _OFF.hallo_3_de }, { de: _OFF.hallo_4_de }, { de: _OFF.hallo_5_de }, { de: _OFF.hallo_6_de }, { de: _OFF.hallo_7_de }, { de: _OFF.hallo_8_de }, { de: _OFF.hallo_9_de }, { de: _OFF.hallo_10_de }, { de: _OFF.hallo_11_de }, { de: _OFF.hallo_12_de }] },
       { id: "laut", ru: "Не расслышал — повтори", v: [{ de: _OFF.laut_1_de }, { de: _OFF.laut_2_de }, { de: _OFF.laut_3_de }, { de: _OFF.laut_4_de }, { de: _OFF.laut_5_de }] },
       { id: "bye", ru: "Прощание", v: [{ de: _OFF.bye_1_de }, { de: _OFF.bye_2_de }, { de: _OFF.bye_3_de }, { de: _OFF.bye_4_de }, { de: _OFF.bye_5_de }] },
       { id: "moment", ru: "Момент", v: [{ de: _OFF.moment_1_de }] },
@@ -717,7 +724,7 @@ function releaseBoard(msg){
   if(msg) log(msg);
 }
 // 1B (аудит 19.10): записи сцены — в память телефона сразу при открытии пульта. Сцене не нужен мозг — пусть не нужна и сеть.
-const KLIP_V='1212a';   // переозвучил запись — поменяй метку (урок эфира 21.08)
+const KLIP_V='1212b';   // переозвучил запись — поменяй метку (урок эфира 21.08)
 function klipyVPamyat(){
   const vse=(ROBOT.clips||[]).filter(c=>c.data); let gotovo=0, oshibok=0;
   const pokaz=()=>{ const l=$('board')?.previousElementSibling;
