@@ -394,7 +394,7 @@ const ROBOT = {
   ns: 'nice:',                                     // префикс памяти браузера — СВОЙ у каждого пульта (домен GitHub Pages общий)
   agent: 'agent_6601m9hsp6jvfkev2knmbp7tdabw',  // мозг робота (deploy_robot.py --robot niceshops)
   title: 'Ludwig · nice',
-  version: '12.12.2026 Ludwig nice · 2',
+  version: '12.12.2026 Ludwig nice · 3',
   dayCtx: "Weihnachtsfeier von niceshops im Logistikzentrum Saaz. Du bist Ludwig vom Warenausgang. Die Bühnenszene und der Tanz sind vorbei — jetzt gehst du durch den Saal und stehst in der Fotobox. Du duzt alle. Kurz und lebendig.",
   tishinaPosleZapisi: false,   // стенд: после записи робот слушает ответ гостя; сцена (1B, Robby) — ✋
   startTiho: false,   // Robby-сцена: после (пере)подключения глухой, пока не «🔊 ПРОДОЛЖИТЬ»
@@ -1851,6 +1851,27 @@ if((ROBOT.offline||[]).length){
     if(zadaniya.length){ try{ conv.sendContextualUpdate('Anweisungen deines Teams von vorhin (schon erledigt; eine ROLLE daraus spielst du weiter, bis „Роль сброс“): '+zadaniya.join(' | ')); }catch{} }
   }
   const NOVYJ_GOST='Neues Gespräch: vor dir steht jetzt eine NEUE Person. Nichts aus früheren Gesprächen wiederverwenden (Name, Firma, Thema). Sei voll da: alles, was jetzt kommt, ist an dich gerichtet — antworte sofort und kurz, auch auf einen halben Satz. Nicht noch einmal vorstellen.';
+  // 12.12 (Макс после INGE 11.12): «Заговорить первым» и «Завершить» почти никогда не звучали целиком, начала не было.
+  // Причина: новая сессия мозга стартовала В ТУ ЖЕ секунду, что и запись: закрытие старой сессии, новый микрофон и
+  // пинок звукового маршрута айфона обрывали запись. Теперь «Завершить»: запись целиком, новая сессия ПОСЛЕ неё;
+  // «Заговорить первым»: сначала новая сессия (1–2 с, микрофон закрыт), потом запись целиком. Нет связи 5 с — запись играет всё равно.
+  let posleKlipa=null, nomerPriveta=0;
+  const zapustitPosleKlipa=()=>{ const p=posleKlipa; posleKlipa=null;
+    if(p && Date.now()-p.t<90000) setTimeout(()=>{ if(conv && !connecting) novyjRazgovor(p.id, p.c); }, 150); };
+  boardAudio.addEventListener('ended', zapustitPosleKlipa);
+  boardAudio.addEventListener('error', zapustitPosleKlipa);
+  boardAudio.addEventListener('pause', ()=>{ if(posleKlipa && !boardAudio.ended) zapustitPosleKlipa(); });   // остановили вручную
+  async function privetPosleSvyazi(it, b, svyaz, svezhaya){
+    const moj=nomerPriveta;
+    boardPlaying=true; applyMic();                 // пока подключаемся — не слушать: приветствие ещё не прозвучало
+    try{ otklik(b,'подключаю…'); }catch{}
+    log('🆕 Сначала новая сессия, потом приветствие');
+    try{ await Promise.race([ Promise.resolve(svyaz()).catch(()=>{}), new Promise(r=>setTimeout(r,5000)) ]); }catch{}
+    await new Promise(r=>setTimeout(r, 550));      // пинок маршрута айфона (0,35 с после захвата) должен пройти ДО записи
+    if(moj!==nomerPriveta){ if(boardAudio.paused) releaseBoard(); return; }   // за это время нажали другую кнопку — она главнее
+    const c=igrat(it, b);
+    if(c && conv && svezhaya){ try{ conv.sendContextualUpdate(NOVYJ_GOST); }catch{} }   // после novyjRazgovor заметка уже ушла
+  }
   // три нижние кнопки
   const KZ=ROBOT.knopkiZapisi||{};
   if($('qaHello')?.parentElement) $('qaHello').parentElement.prepend(jzKnopka());
@@ -1860,15 +1881,20 @@ if((ROBOT.offline||[]).length){
     b.onclick=()=>{
       vibrate([35,25,35]);
       if(quiet) setQuiet(false);                   // как раньше команда: снимает ✋ ХВАТИТ
+      const otlozhen=posleKlipa; posleKlipa=null; nomerPriveta++;   // новое нажатие отменяет отложенное
       // 18.11 вечер (Макс): «нажал Завершить, а прошлый ответ не закончен — играют два одновременно». Старый ответ мозга
       // глушим сразу и насовсем: звук вернётся, когда он кончится или его перебьёт гость/команда (zhdatKoncaRechi).
       if(conv && (agentSpeaking || otvechajDerzhit || performance.now()-golosBylTs<1500)) golosRobota(false);
+      // 12.12: новая сессия мозга больше НЕ запускается одновременно с записью (см. posleKlipa выше)
+      if(boardPlaying && tekKlip && tekKlip===it._igraet){ igrat(it, b); return; }   // ещё раз по играющей — стоп
+      const nuzhenNovyj = conv && (bylRazgovor || otlozhen) && !connecting;
+      if(id==='qaHello' && nuzhenNovyj){ privetPosleSvyazi(it, b, ()=>novyjRazgovor('qaHello', klipOff(it))); return; }
+      if(id==='qaHello' && !conv && sessionCfg && !connecting){ privetPosleSvyazi(it, b, ()=>ensureConn(), true); return; }
       const c=igrat(it, b);
-      if(c && (id==='qaBye' || id==='qaHello') && conv && bylRazgovor && !connecting){ novyjRazgovor(id, c); return; }   // 19.11
+      if(c && id==='qaBye' && nuzhenNovyj){ posleKlipa={id, c, t:Date.now()}; log('🎬 Прощание целиком — новый разговор начнётся после записи'); return; }
       // 18.11 вечер (Макс): «Заговорить первым» = новый человек, новый диалог
       if(c && id==='qaHello' && conv){ try{ conv.sendContextualUpdate(NOVYJ_GOST); }catch{} }
       if(c && id==='qaBye' && conv){ try{ conv.sendContextualUpdate('Das Gespräch ist beendet: wer als Nächstes spricht, ist eine neue Person — nichts aus diesem Gespräch (Name, Firma, Thema) wiederverwenden.'); }catch{} }
-      if(id==='qaHello' && !conv && sessionCfg && !connecting) ensureConn();
     };
   }
   // все фразы без облака — под «ГОСТЬ СКАЗАЛ»
